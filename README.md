@@ -8,13 +8,13 @@ lists, code blocks, links and tables. Runs at the edge (Cloudflare Workers) and
 in your terminal.
 
 [![npm](https://img.shields.io/npm/v/@karlangas12/web-to-markdown?color=cb3837&logo=npm)](https://www.npmjs.com/package/@karlangas12/web-to-markdown)
-[![tests](https://img.shields.io/badge/tests-43%20passing-brightgreen)](#testing)
+[![tests](https://img.shields.io/badge/tests-88%20passing-brightgreen)](#testing)
 [![latency](https://img.shields.io/badge/html%E2%86%92md-~3ms-blue)](#performance)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![node](https://img.shields.io/badge/node-%E2%89%A520-brightgreen)](https://nodejs.org)
 [![zero telemetry](https://img.shields.io/badge/telemetry-none-success)](#privacy)
 
-[Quick start](#quick-start) · [CLI](#cli) · [HTTP API](#http-api) · [SDK](#sdk) · [Deploy](#deploy-your-own-edge-api) · [Limitations](#honest-limitations) · [Español](README.es.md)
+[Quick start](#quick-start) · [CLI](#cli) · [SDK](#sdk) · [Deploy](#deploy-it-on-your-own-worker) · [Limitations](#honest-limitations) · [Español](README.es.md)
 
 </div>
 
@@ -95,187 +95,9 @@ web-to-markdown https://example.com/post --json > post.json
 
 Markdown goes to **stdout**; status lines go to **stderr** — so pipes stay clean.
 
-## HTTP API
-
-### Overview
-
-**Web to Markdown API** turns any public URL (or a raw HTML blob) into clean,
-LLM-ready Markdown over a simple authenticated HTTP endpoint. It runs on
-Cloudflare Workers, so every request is served at the edge with no cold
-infrastructure to manage.
-
-**Base URL (production):**
-
-```
-https://web-to-markdown.karlangas12.workers.dev
-```
-
-### Authentication & quotas
-
-Every request under `/v1/*` requires an API key, sent as:
-
-```
-x-api-key: your_api_key
-```
-
-(`Authorization: Bearer your_api_key` is also accepted, if that fits your
-client better.) `GET /salud` is public and needs no key.
-
-| Plan | Quota | Window |
-| --- | --- | --- |
-| Free | 500 conversions | per calendar month |
-| Pro | 2,000 conversions | per calendar month |
-
-Every authenticated response carries standard rate-limit headers:
-
-| Header | Meaning |
-| --- | --- |
-| `RateLimit-Limit` | The quota for your plan, in this window |
-| `RateLimit-Remaining` | Requests left before the window resets |
-| `RateLimit-Reset` | Unix timestamp (seconds) when the window resets |
-
-Once the quota is spent, the API responds `429 Too Many Requests` with a
-`Retry-After` header (seconds until the next window).
-
-### Endpoints
-
-#### `GET /salud`
-
-Public health check. No API key required.
-
-```bash
-curl https://web-to-markdown.karlangas12.workers.dev/salud
-```
-
-`200 OK`:
-
-```json
-{
-  "ok": true,
-  "data": { "estado": "ok", "entorno": "production" }
-}
-```
-
-#### `POST /v1/convert`
-
-Converts a page to Markdown. Body is JSON with exactly one of `url` or `html`:
-
-```json
-{ "url": "https://example.com" }
-```
-
-Optional `options`: `{ "include_images": false, "extract_metadata": true }`
-(both default to `false`).
-
-**`200 OK`** — conversion succeeded:
-
-```json
-{
-  "ok": true,
-  "data": {
-    "markdown": "# Example Domain\n\nThis domain is for use in documentation examples…",
-    "metadata": null
-  }
-}
-```
-
-Set `Accept: text/markdown` (or `?format=markdown` on the `GET` variant below)
-to get the raw Markdown body instead of the JSON envelope.
-
-**`401 Unauthorized`** — the `x-api-key` header is missing or the key isn't
-valid:
-
-```json
-{
-  "ok": false,
-  "error": { "code": "unauthorized", "message": "La API key no es válida." }
-}
-```
-
-**`429 Too Many Requests`** — you've used up your plan's monthly quota:
-
-```json
-{
-  "ok": false,
-  "error": { "code": "rate_limited", "message": "Has superado el límite de 500 peticiones. Reintenta en 1234 s." }
-}
-```
-
-There's also a one-shot `GET /v1/convert?url=` variant for agents and curl
-one-liners; pass `?metadata=true` / `?images=true` to enable those options.
-
-### Code examples
-
-**cURL**
-
-```bash
-curl -X POST https://web-to-markdown.karlangas12.workers.dev/v1/convert \
-  -H "x-api-key: your_api_key" \
-  -H "Content-Type: application/json" \
-  -d '{ "url": "https://example.com" }'
-```
-
-**JavaScript / TypeScript** (native `fetch` — Node.js 18+ or browser)
-
-```ts
-const response = await fetch('https://web-to-markdown.karlangas12.workers.dev/v1/convert', {
-  method: 'POST',
-  headers: {
-    'x-api-key': process.env.WEB_TO_MARKDOWN_API_KEY!,
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify({ url: 'https://example.com' }),
-});
-
-const { data } = await response.json();
-console.log(data.markdown);
-```
-
-**Python** (`requests`)
-
-```python
-import os
-import requests
-
-response = requests.post(
-    "https://web-to-markdown.karlangas12.workers.dev/v1/convert",
-    headers={"x-api-key": os.environ["WEB_TO_MARKDOWN_API_KEY"]},
-    json={"url": "https://example.com"},
-)
-response.raise_for_status()
-print(response.json()["data"]["markdown"])
-```
-
-### Getting an API key
-
-API keys are provisioned through [Polar.sh](https://polar.sh), the billing
-provider behind the Free and Pro plans. Subscribe directly:
-
-- [Subscribe to Free — 500 requests/month, €0](https://buy.polar.sh/polar_cl_cDg8li7Rt4bcDmx5DirqhiEFrgMozTKiTJ8b513oy4F)
-- [Subscribe to Pro — 2,000 requests/month, €5/mo](https://buy.polar.sh/polar_cl_YF0y9Ej4ypE0afXDbAP1Dnx8HiNuafPHAsRNG4VQvAp)
-
-Prefer to see pricing and product details first? [View the full product
-page](https://thenapply.dev/web-to-markdown/).
-
-1. Subscribe to the Free or Pro plan through the Polar checkout for this
-   product.
-2. Polar notifies us of your subscription; we issue your `x-api-key` and send
-   it to the email address on your Polar account.
-3. Upgrading or cancelling your Polar subscription automatically raises or
-   lowers your existing key's quota — no need to request a new key.
-
-> Key issuance today is a manual step on our side rather than instant
-> self-service delivery — expect your key shortly after subscribing, not
-> immediately in the checkout flow.
-
-Auth, per-plan rate limiting and the billing webhook all come from the
-factory core — see
-[Deploy your own edge API](#deploy-your-own-edge-api) if you're running your
-own instance instead of using the hosted one above.
-
 ## SDK
 
-Everything the CLI and Worker use is exported and dependency-light (one HTML
+Everything the CLI uses is exported and dependency-light (one HTML
 parser, one validator). It's synchronous for HTML, async only when it has to
 fetch.
 
@@ -370,30 +192,16 @@ Node.js the hostname is also resolved and each resulting IP is checked, which
 catches public domains that quietly point at `127.0.0.1`; on Cloudflare Workers,
 where no DNS resolver is exposed, only the literal check applies.
 
-## Deploy your own edge API
+## Deploy it on your own Worker
 
-The Worker is not published to npm — you deploy your own with
-[Wrangler](https://developers.cloudflare.com/workers/). It ships with the full
-monetizable circuit from the factory core: **validated config → structured
-logging → API-key auth → per-plan rate limit → conversion**, plus a
-Merchant-of-Record webhook endpoint for billing.
+The conversion core uses only web-standard APIs, so it also runs on Cloudflare
+Workers. [`examples/cloudflare-worker`](https://github.com/carlosfuentesdev/web-to-markdown/tree/main/examples/cloudflare-worker)
+is a minimal Worker you can deploy to your own account.
 
-```bash
-wrangler kv namespace create CLAVES        # API keys (hash → record)
-wrangler kv namespace create CONTADORES    # rate-limit counters
-wrangler kv namespace create EVENTOS       # webhook idempotency
-# paste each returned id into wrangler.toml
+It is deliberately unauthenticated. Before making it public, add authentication
+and a rate limit, and restrict which addresses it can fetch.
 
-wrangler secret put POLAR_WEBHOOK_SECRET   # billing webhook signing secret
-
-wrangler dev        # http://localhost:8787
-wrangler deploy
-```
-
-`GET /salud` is an unauthenticated health probe. `/v1/*` requires an API key
-(`Authorization: Bearer …` or `X-API-Key`) and enforces the caller's plan quota,
-returning `RateLimit-*` headers. `POST /webhooks/polar` receives Polar's
-subscription events and activates or reverts the caller's plan accordingly.
+The hosted API that used to be offered with this package is closed to new users.
 
 ## Performance
 
@@ -417,7 +225,7 @@ no analytics, nothing phones home. What you deploy on your own Worker is yours.
 
 ## Part of a combo
 
-`web-to-markdown` is the third asset of a small toolkit for people wiring up AI
+`web-to-markdown` is part of a small toolkit for people wiring up AI
 agents. They compose:
 
 - **[openapi-to-mcp](https://www.npmjs.com/package/@karlangas12/openapi-to-mcp)** — turn any OpenAPI spec into a live MCP server.
@@ -445,16 +253,13 @@ Worth reading before you rely on this.
 - **The token count is an estimate.** A ~4-chars-per-token heuristic, close
   enough to size a context window — not a real BPE tokenizer, so don't bill on
   it.
-- **Key issuance is manual, not self-service.** Polar subscriptions upgrade or
-  revert the plan of a key you already issued; a brand-new subscriber doesn't
-  get a key automatically — see [Getting an API key](#getting-an-api-key).
 - **Tables and code assume valid HTML.** Deeply malformed markup, or `<`
   characters left unescaped inside `<pre>`, can still confuse any HTML parser.
 
 ## Testing
 
 ```bash
-npm test          # 43 tests: cleaning, markdown, metadata, fetch, worker
+npm test          # 88 tests
 npm run typecheck # strict TypeScript, no emit
 npm run build     # compile the publishable SDK + CLI to dist/
 ```
