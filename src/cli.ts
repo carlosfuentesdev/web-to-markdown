@@ -12,7 +12,7 @@ import { convertHtml, convertUrl } from './convert/convert.js';
 import { isConvertError } from './convert/errors.js';
 import type { ConvertResult } from './convert/types.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.2';
 
 interface CliOptions {
   input?: string;
