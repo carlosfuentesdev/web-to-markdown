@@ -7,7 +7,7 @@ it. Extraction edge cases are where this tool lives or dies.
 
 ## Requirements
 
-- **Node.js ≥ 20** (the CI matrix runs 20 and 22).
+- **Node.js ≥ 20.19** (the CI matrix runs 20 and 22).
 - npm (the repo uses `package-lock.json`; use `npm ci` for reproducible installs).
 
 ## Getting started
@@ -37,8 +37,8 @@ npm run build       # must compile cleanly
 - **Every new feature or bug fix ships with tests.** A change to cleaning or the
   DOM→Markdown conversion must come with a test case — ideally a **real** HTML
   fragment that reproduces the problem, not a synthetic one.
-- **Keep dependencies light.** The runtime has exactly two (`node-html-parser`,
-  `zod`). Adding a third needs a strong justification in the PR description — a
+- **Keep dependencies light.** The runtime has exactly one
+  (`node-html-parser`). Adding a second needs a strong justification in the PR description — a
   headless browser or a heavyweight readability engine is exactly what this
   project avoids on purpose.
 - **Stay edge-compatible.** The core uses only web-standard APIs (`fetch`, `URL`,

@@ -11,7 +11,7 @@ enlaces y las tablas. Corre en el edge (Cloudflare Workers) y en tu terminal.
 [![tests](https://img.shields.io/badge/tests-88%20passing-brightgreen)](#pruebas)
 [![latency](https://img.shields.io/badge/html%E2%86%92md-~3ms-blue)](#rendimiento)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![node](https://img.shields.io/badge/node-%E2%89%A520-brightgreen)](https://nodejs.org)
+[![node](https://img.shields.io/badge/node-%E2%89%A520.19-brightgreen)](https://nodejs.org)
 
 [Inicio rápido](#inicio-rápido) · [CLI](#cli) · [SDK](#sdk) · [Despliegue](#despliégalo-en-tu-propio-worker) · [Límites](#límites-honestos) · [English](README.md)
 
@@ -258,7 +258,7 @@ Conviene leerlos antes de depender de esto.
 ## Pruebas
 
 ```bash
-npm test          # 88 tests
+npm test          # 91 tests
 npm run typecheck # TypeScript estricto, sin emitir
 npm run build     # compila el SDK + CLI publicable a dist/
 ```

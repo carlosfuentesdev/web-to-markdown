@@ -154,7 +154,7 @@ describe('SSRF en el flujo completo', () => {
     const fetchImpl: FetchLike = (input) => {
       const url = String(input);
       saltos.push(url);
-      if (url.startsWith('https://ejemplo.com')) {
+      if (new URL(url).hostname === 'ejemplo.com') {
         return Promise.resolve(
           new Response(null, {
             status: 302,

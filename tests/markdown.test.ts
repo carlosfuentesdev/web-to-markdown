@@ -83,6 +83,44 @@ describe('opciones de imágenes', () => {
   });
 });
 
+describe('enlaces que no llevan a una página', () => {
+  it('deja solo el texto, se escriba como se escriba el esquema', () => {
+    const esquemas = [
+      'javascript:alert(1)',
+      'JavaScript:alert(1)',
+      'java\tscript:alert(1)',
+      ' vbscript:msgbox(1)',
+      'data:text/html,hola',
+    ];
+    for (const href of esquemas) {
+      const html = `<article><h1>T</h1><p>Un <a href="${href}">enlace</a>.</p></article>`;
+      for (const options of [{}, { baseUrl: 'https://ejemplo.com/' }]) {
+        expect(convertHtml(html, options).markdown, href).toContain('Un enlace.');
+      }
+    }
+    const correo = '<article><h1>T</h1><p><a href="mailto:a@ejemplo.com">correo</a></p></article>';
+    expect(convertHtml(correo).markdown).toContain('[correo](mailto:a@ejemplo.com)');
+  });
+
+  it('no incrusta imágenes data: aunque se pidan las imágenes', () => {
+    const html = '<article><h1>T</h1><p>x</p><img src="data:image/png;base64,AAAA" alt="p"></article>';
+    expect(convertHtml(html, { includeImages: true }).markdown).not.toContain('AAAA');
+  });
+});
+
+describe('celdas de tabla', () => {
+  it('una vertical dentro de una celda no abre otra columna', () => {
+    const fila = (celda: string) => {
+      const html = `<article><h1>T</h1><table><tr><th>A</th><th>B</th></tr><tr><td>${celda}</td><td>fin</td></tr></table></article>`;
+      return convertHtml(html).markdown.trimEnd().split('\n').at(-1);
+    };
+    expect(fila('x|y')).toBe(String.raw`| x\|y | fin |`);
+    expect(fila(String.raw`x\|y`)).toBe(String.raw`| x\\\|y | fin |`);
+    // Sin vertical detrás, las barras invertidas no se tocan.
+    expect(fila(String.raw`C:\temp`)).toBe(String.raw`| C:\temp | fin |`);
+  });
+});
+
 describe('listas anidadas', () => {
   it('indenta las sublistas', () => {
     const html = '<article><ul><li>Uno<ul><li>Uno.uno</li></ul></li><li>Dos</li></ul></article>';
