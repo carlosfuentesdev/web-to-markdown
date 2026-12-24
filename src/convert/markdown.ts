@@ -303,18 +303,34 @@ function collapseInline(text: string): string {
     .trim();
 }
 
-/** Escapa el contenido de una celda de tabla para no romper la sintaxis GFM. */
+/**
+ * Escapa el contenido de una celda de tabla para no romper la sintaxis GFM.
+ *
+ * Duplica también las barras invertidas que van justo antes de una vertical: en
+ * `\\|` la primera barra escapa a la segunda y la vertical abriría otra columna.
+ * Las demás (rutas de Windows, expresiones regulares) se quedan como están.
+ */
 function escapeCell(text: string): string {
-  return text.replace(/\|/g, '\\|').replace(/\n+/g, ' ').trim();
+  return text
+    .replace(/\\+\|?|\|/g, (run) =>
+      run.endsWith('|') ? `${run.slice(0, -1).repeat(2)}\\|` : run,
+    )
+    .replace(/\n+/g, ' ')
+    .trim();
 }
+
+/** Esquemas que ejecutan o incrustan contenido en lugar de llevar a una página. */
+const NON_NAVIGABLE_SCHEME = /^(?:javascript|data|vbscript):/i;
 
 /** Resuelve una URL relativa contra la base; descarta las vacías o no navegables. */
 function resolveUrl(href: string | null | undefined, baseUrl: string | undefined): string | null {
   if (href === null || href === undefined) return null;
   const trimmed = href.trim();
   if (trimmed.length === 0) return null;
-  // Anclas internas y pseudo-enlaces no aportan nada al Markdown.
-  if (trimmed.startsWith('#') || trimmed.startsWith('javascript:')) return null;
+  // Anclas internas y pseudo-enlaces no aportan nada al Markdown. El esquema se
+  // mira sin espacios ni caracteres de control, que los navegadores ignoran.
+  const compact = trimmed.replace(/[\u0000-\u0020]+/g, '');
+  if (compact.startsWith('#') || NON_NAVIGABLE_SCHEME.test(compact)) return null;
   if (baseUrl === undefined) return trimmed;
   try {
     return new URL(trimmed, baseUrl).toString();

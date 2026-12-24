@@ -258,7 +258,7 @@ Conviene leerlos antes de depender de esto.
 ## Pruebas
 
 ```bash
-npm test          # 88 tests
+npm test          # 91 tests
 npm run typecheck # TypeScript estricto, sin emitir
 npm run build     # compila el SDK + CLI publicable a dist/
 ```

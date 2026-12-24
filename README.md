@@ -259,7 +259,7 @@ Worth reading before you rely on this.
 ## Testing
 
 ```bash
-npm test          # 88 tests
+npm test          # 91 tests
 npm run typecheck # strict TypeScript, no emit
 npm run build     # compile the publishable SDK + CLI to dist/
 ```
