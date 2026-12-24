@@ -7,7 +7,7 @@ it. Extraction edge cases are where this tool lives or dies.
 
 ## Requirements
 
-- **Node.js ≥ 20** (the CI matrix runs 20 and 22).
+- **Node.js ≥ 20.19** (the CI matrix runs 20 and 22).
 - npm (the repo uses `package-lock.json`; use `npm ci` for reproducible installs).
 
 ## Getting started

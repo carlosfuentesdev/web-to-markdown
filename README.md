@@ -11,7 +11,7 @@ in your terminal.
 [![tests](https://img.shields.io/badge/tests-88%20passing-brightgreen)](#testing)
 [![latency](https://img.shields.io/badge/html%E2%86%92md-~3ms-blue)](#performance)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![node](https://img.shields.io/badge/node-%E2%89%A520-brightgreen)](https://nodejs.org)
+[![node](https://img.shields.io/badge/node-%E2%89%A520.19-brightgreen)](https://nodejs.org)
 [![zero telemetry](https://img.shields.io/badge/telemetry-none-success)](#privacy)
 
 [Quick start](#quick-start) · [CLI](#cli) · [SDK](#sdk) · [Deploy](#deploy-it-on-your-own-worker) · [Limitations](#honest-limitations) · [Español](README.es.md)

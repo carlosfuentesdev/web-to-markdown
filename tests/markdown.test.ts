@@ -112,7 +112,7 @@ describe('celdas de tabla', () => {
   it('una vertical dentro de una celda no abre otra columna', () => {
     const fila = (celda: string) => {
       const html = `<article><h1>T</h1><table><tr><th>A</th><th>B</th></tr><tr><td>${celda}</td><td>fin</td></tr></table></article>`;
-      return convertHtml(html).markdown.split('\n').at(-1);
+      return convertHtml(html).markdown.trimEnd().split('\n').at(-1);
     };
     expect(fila('x|y')).toBe(String.raw`| x\|y | fin |`);
     expect(fila(String.raw`x\|y`)).toBe(String.raw`| x\\\|y | fin |`);
